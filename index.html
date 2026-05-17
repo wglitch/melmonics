@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Melody Mnemonics Prototype</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="topbar" aria-label="Apphuvud">
+        <div>
+          <p class="eyebrow">Forskningsleksak v0.1</p>
+          <h1>Melody Mnemonics</h1>
+        </div>
+        <div class="mode-group" aria-label="AI-coachstil">
+          <button class="mode-button active" data-style="balanced" type="button">Balanserad</button>
+          <button class="mode-button" data-style="wild" type="button">Vildare</button>
+          <button class="mode-button" data-style="tidy" type="button">Städad</button>
+        </div>
+      </section>
+
+      <nav class="step-nav" aria-label="Prototypflöde">
+        <button class="step-button active" data-view="setup" type="button">1. Material</button>
+        <button class="step-button" data-view="map" type="button">2. Minneskarta</button>
+        <button class="step-button" data-view="play" type="button">3. Lyssna</button>
+        <button class="step-button" data-view="quiz" type="button">4. Quiz</button>
+      </nav>
+
+      <section class="view active" id="setup">
+        <div class="workspace-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Faktamaterial</p>
+                <h2>Det du vill få att fastna</h2>
+              </div>
+              <button id="loadDemo" class="ghost-button" type="button">Ladda demo</button>
+            </div>
+            <label class="field">
+              <span>Ämne</span>
+              <input id="topicInput" type="text" value="Periodiska systemets 10 viktigaste grundämnen">
+            </label>
+            <label class="field">
+              <span>Fakta, en rad per minneskort</span>
+              <textarea id="factsInput" rows="12"></textarea>
+            </label>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Låten</p>
+                <h2>En melodi som redan bor i huvudet</h2>
+              </div>
+            </div>
+            <label class="field">
+              <span>Låtnamn eller länk</span>
+              <input id="songInput" type="text" value="En tydlig poplåt med stark refräng">
+            </label>
+            <div class="builder-head">
+              <span>Låtblock</span>
+              <div class="button-row">
+                <button class="ghost-button" data-add-block="Intro" type="button">Intro</button>
+                <button class="ghost-button" data-add-block="Vers" type="button">Vers</button>
+                <button class="ghost-button" data-add-block="Refräng" type="button">Refräng</button>
+                <button class="ghost-button" data-add-block="Brygga" type="button">Brygga</button>
+              </div>
+            </div>
+            <div id="blockEditor" class="block-editor" aria-live="polite"></div>
+            <button id="generateMap" class="primary-button wide" type="button">Skapa minneskarta</button>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="map">
+        <div class="map-layout">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">AI-coachförslag</p>
+                <h2>Bildprompter ovanpå melodin</h2>
+              </div>
+              <button id="regenerateMap" class="ghost-button" type="button">Gör om</button>
+            </div>
+            <div id="mapList" class="map-list"></div>
+          </section>
+          <aside class="side-panel">
+            <p class="eyebrow">Princip</p>
+            <h3>Låten är en rörlig minnesplats</h3>
+            <p>Refrängerna får det viktigaste. Verserna bygger upp bilderna. Bryggan bär kontrast, undantag och sådant som annars glider undan.</p>
+            <div class="meter-card">
+              <span>Hook-tryck</span>
+              <strong id="hookScore">0%</strong>
+            </div>
+            <div class="meter-card">
+              <span>Antal minneskort</span>
+              <strong id="slotCount">0</strong>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="play">
+        <div class="player-grid">
+          <section class="stage">
+            <div class="stage-meta">
+              <span id="currentBlock">Refräng</span>
+              <span id="timerLabel">00:00</span>
+            </div>
+            <div class="progress-rail">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <article id="promptCard" class="prompt-card">
+              <p class="eyebrow">Tryck start</p>
+              <h2>Lyssna på låten bredvid och låt bilden växa.</h2>
+              <p>Prompterna visas i takt med din manuella låtkarta.</p>
+            </article>
+            <div class="transport">
+              <button id="playButton" class="primary-button" type="button">Starta</button>
+              <button id="pauseButton" class="ghost-button" type="button">Pausa</button>
+              <button id="resetButton" class="ghost-button" type="button">Till början</button>
+            </div>
+          </section>
+          <aside class="queue-panel">
+            <p class="eyebrow">Kommande bilder</p>
+            <div id="queueList" class="queue-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="quiz">
+        <div class="quiz-layout">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Active recall</p>
+                <h2>Vad fastnade i låten?</h2>
+              </div>
+              <button id="buildQuiz" class="ghost-button" type="button">Bygg quiz</button>
+            </div>
+            <div id="quizList" class="quiz-list"></div>
+            <button id="checkQuiz" class="primary-button wide" type="button">Rätta</button>
+          </section>
+          <aside class="side-panel">
+            <p class="eyebrow">Resultat</p>
+            <h3 id="quizScore">Inte rättat än</h3>
+            <p id="quizReflection">Efter lyssningen: försök spela upp låtens hook i huvudet innan du svarar.</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <template id="blockTemplate">
+      <article class="song-block">
+        <div class="block-main">
+          <label>
+            <span>Namn</span>
+            <input class="block-name" type="text">
+          </label>
+          <label>
+            <span>Sekunder</span>
+            <input class="block-duration" type="number" min="6" max="90">
+          </label>
+          <label>
+            <span>Intensitet</span>
+            <select class="block-intensity">
+              <option value="low">Låg</option>
+              <option value="medium">Medium</option>
+              <option value="high">Hög</option>
+            </select>
+          </label>
+          <label>
+            <span>Slots</span>
+            <input class="block-slots" type="number" min="1" max="8">
+          </label>
+        </div>
+        <button class="icon-button remove-block" type="button" aria-label="Ta bort block">X</button>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
